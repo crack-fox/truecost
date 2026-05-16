@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "TrueCost"
+version = "1.0.0"
+id = "artifacts/truecost"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25406
+
+[services.development]
+run = "pnpm --filter @workspace/truecost run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/truecost", "run", "build" ]
+publicDir = "artifacts/truecost/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25406"
+BASE_PATH = "/"
