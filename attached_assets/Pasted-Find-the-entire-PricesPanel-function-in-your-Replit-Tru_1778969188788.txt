@@ -1,0 +1,38 @@
+Find the entire PricesPanel function in your Replit TrueCost.jsx and replace it with this:
+
+function PricesPanel({ product, barcode }) {
+  const query = encodeURIComponent(product?.product_name || barcode);
+  return (
+    <div style={{ background: C.surface, borderRadius: 18, padding: 20, boxShadow: C.shadow, marginBottom: 16 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.09em", marginBottom: 6 }}>Store Prices</div>
+      <div style={{ fontSize: 13, color: C.muted, marginBottom: 14 }}>Tap to check the latest price in-store or online.</div>
+      <a href={`https://www.woolworths.com.au/shop/search/products?searchTerm=${query}`}
+        target="_blank" rel="noreferrer"
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", background: "#F0FFF6", borderRadius: 14, marginBottom: 10, textDecoration: "none", border: "1.5px solid #C3EDD4" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 22 }}>🟩</span>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: C.primary }}>Woolworths</div>
+            <div style={{ fontSize: 12, color: C.muted }}>Search product price</div>
+          </div>
+        </div>
+        <span style={{ fontSize: 18, color: C.accent }}>↗</span>
+      </a>
+      <a href={`https://www.coles.com.au/search?q=${query}`}
+        target="_blank" rel="noreferrer"
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", background: "#FFF0F0", borderRadius: 14, textDecoration: "none", border: "1.5px solid #FACCCC" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 22 }}>🟥</span>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: C.primary }}>Coles</div>
+            <div style={{ fontSize: 12, color: C.muted }}>Search product price</div>
+          </div>
+        </div>
+        <span style={{ fontSize: 18, color: C.accent }}>↗</span>
+      </a>
+    </div>
+  );
+}
+
+
+That’s the only change needed — no server calls, no errors, always works. Tapping either button opens the product search directly in Safari so the user sees the live price instantly.

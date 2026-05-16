@@ -203,64 +203,35 @@ function ScanScreen({ onLookup, loading, error }: { onLookup: (code: string) => 
 
 // ── Prices Panel ──────────────────────────────────────────────────────────────
 function PricesPanel({ product, barcode }: { product: any; barcode: string }) {
-  const [prices, setPrices] = useState<any>(null);
-  const [priceLoading, setPriceLoading] = useState(false);
-  const [priceError, setPriceError] = useState("");
-
-  const fetchPrices = async () => {
-    setPriceLoading(true); setPriceError(""); setPrices(null);
-    try {
-      const query = product?.product_name || barcode;
-      const res = await fetch(`/api/prices?name=${encodeURIComponent(query)}&barcode=${encodeURIComponent(barcode)}`);
-      if (!res.ok) throw new Error("Proxy error");
-      const data = await res.json();
-      setPrices(data);
-    } catch {
-      setPriceError("Could not load prices. Prices are available in the deployed app.");
-    }
-    setPriceLoading(false);
-  };
-
-  const PriceCard = ({ p }: { p: any }) => (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: `1px solid ${C.border}` }}>
-      <span style={{ fontSize: 20 }}>{p.logo}</span>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>{p.name}</div>
-        {p.unit && <div style={{ fontSize: 11, color: C.muted }}>{p.unit}</div>}
-        {p.pricePerUnit && <div style={{ fontSize: 11, color: C.muted }}>{p.pricePerUnit}</div>}
-      </div>
-      <div style={{ textAlign: "right" }}>
-        <div style={{ fontSize: 18, fontWeight: 800, color: C.primary }}>${p.price?.toFixed(2)}</div>
-        {p.url && <a href={p.url} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: C.accent, fontWeight: 600 }}>View ↗</a>}
-      </div>
-    </div>
-  );
-
+  const query = encodeURIComponent(product?.product_name || barcode);
   return (
     <div style={{ background: C.surface, borderRadius: 18, padding: 20, boxShadow: C.shadow, marginBottom: 16 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.09em", marginBottom: 14 }}>Store Prices</div>
-      {!prices && !priceLoading && (
-        <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 13, color: C.muted, marginBottom: 14 }}>Check live prices from Woolworths &amp; Coles.</div>
-          <button onClick={fetchPrices} style={{ padding: "11px 28px", background: C.primary, color: "#fff", border: "none", borderRadius: 12, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>🛒 Get Prices</button>
-          {priceError && <div style={{ marginTop: 10, fontSize: 12, color: "#dc2626" }}>{priceError}</div>}
+      <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: "0.09em", marginBottom: 6 }}>Store Prices</div>
+      <div style={{ fontSize: 13, color: C.muted, marginBottom: 14 }}>Tap to check the latest price in-store or online.</div>
+      <a href={`https://www.woolworths.com.au/shop/search/products?searchTerm=${query}`}
+        target="_blank" rel="noreferrer"
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", background: "#F0FFF6", borderRadius: 14, marginBottom: 10, textDecoration: "none", border: "1.5px solid #C3EDD4" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 22 }}>🟩</span>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: C.primary }}>Woolworths</div>
+            <div style={{ fontSize: 12, color: C.muted }}>Search product price</div>
+          </div>
         </div>
-      )}
-      {priceLoading && <div style={{ textAlign: "center", padding: "16px 0", color: C.muted, fontSize: 14 }}>Checking Woolworths &amp; Coles…</div>}
-      {prices && (
-        <>
-          {prices.cheapest && (
-            <div style={{ background: C.accentBg, borderRadius: 12, padding: "10px 14px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.mid }}>🏆 Best: {prices.cheapest.logo} {prices.cheapest.store}</div>
-              <div style={{ fontSize: 20, fontWeight: 900, color: C.primary }}>${prices.cheapest.price?.toFixed(2)}</div>
-            </div>
-          )}
-          {prices.woolworths?.length > 0 && <><div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 6 }}>🟩 WOOLWORTHS</div>{prices.woolworths.map((p: any, i: number) => <PriceCard key={i} p={p} />)}</>}
-          {prices.coles?.length > 0 && <><div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginTop: 10, marginBottom: 6 }}>🟥 COLES</div>{prices.coles.map((p: any, i: number) => <PriceCard key={i} p={p} />)}</>}
-          {!prices.woolworths?.length && !prices.coles?.length && <div style={{ fontSize: 13, color: C.muted, textAlign: "center" }}>No matching products found.</div>}
-          <button onClick={fetchPrices} style={{ marginTop: 14, width: "100%", padding: "10px", background: C.bg, color: C.muted, border: `1.5px solid ${C.border}`, borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>↺ Refresh</button>
-        </>
-      )}
+        <span style={{ fontSize: 18, color: C.accent }}>↗</span>
+      </a>
+      <a href={`https://www.coles.com.au/search?q=${query}`}
+        target="_blank" rel="noreferrer"
+        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", background: "#FFF0F0", borderRadius: 14, textDecoration: "none", border: "1.5px solid #FACCCC" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 22 }}>🟥</span>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: C.primary }}>Coles</div>
+            <div style={{ fontSize: 12, color: C.muted }}>Search product price</div>
+          </div>
+        </div>
+        <span style={{ fontSize: 18, color: C.accent }}>↗</span>
+      </a>
     </div>
   );
 }
