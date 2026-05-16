@@ -211,7 +211,7 @@ function PricesPanel({ product, barcode }: { product: any; barcode: string }) {
     setPriceLoading(true); setPriceError(""); setPrices(null);
     try {
       const query = product?.product_name || barcode;
-      const res = await fetch(`/.netlify/functions/prices?name=${encodeURIComponent(query)}&barcode=${encodeURIComponent(barcode)}`);
+      const res = await fetch(`/api/prices?name=${encodeURIComponent(query)}&barcode=${encodeURIComponent(barcode)}`);
       if (!res.ok) throw new Error("Proxy error");
       const data = await res.json();
       setPrices(data);
