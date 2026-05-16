@@ -113,20 +113,18 @@ function ScanScreen({ onLookup, loading, error }: { onLookup: (code: string) => 
     setCamMsg("Starting camera…");
     try {
       readerRef.current = new BrowserMultiFormatReader();
-      const devices = await BrowserMultiFormatReader.listVideoInputDevices();
-      const device = devices.find(d => /back|rear|environment/i.test(d.label)) || devices[devices.length - 1];
-      if (!device) throw new Error("No camera found");
       setCamOn(true);
       setCamMsg("Point camera at barcode…");
-      await readerRef.current.decodeFromVideoDevice(
-        device.deviceId,
+      await readerRef.current.decodeFromConstraints(
+        { video: { facingMode: { ideal: "environment" } } },
         videoRef.current!,
         (result, err) => {
           if (result) { stopCam(); onLookup(result.getText()); }
           if (err && !(err instanceof NotFoundException)) console.warn("ZXing:", err);
         }
       );
-    } catch {
+    } catch (e) {
+      console.error("Camera error:", e);
       setCamMsg("Camera unavailable — use manual entry below.");
       setCamOn(false);
     }
